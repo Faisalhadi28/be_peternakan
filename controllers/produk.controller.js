@@ -46,23 +46,22 @@ exports.create = async (req, res) => {
 
 exports.index = async (req, res) => {
   try {
-    const { nama_produk, kategori_id, sortBy, order } = req.query;
-    const produk = await Produk.findAll({
-      where: {
-        ...(nama_produk
-          ? {
-              nama_produk: {
-                [Op.like]: `%${nama_produk}%`,
-              },
-            }
-          : {}),
+    const { nama_produk, kategori_id } = req.query;
 
-        ...(kategori_id
-          ? {
-              kategori_id,
-            }
-          : {}),
-      },
+    let whereCondition = {};
+
+    if (nama_produk) {
+      whereCondition.nama_produk = {
+        [Op.like]: `%${nama_produk}%`,
+      };
+    }
+
+    if (kategori_id) {
+      whereCondition.kategori_id = kategori_id;
+    }
+
+    const produk = await Produk.findAll({
+      where: whereCondition,
       order: [
         ["status", "ASC"],
         ["id", "DESC"],
@@ -76,7 +75,6 @@ exports.index = async (req, res) => {
     return res.status(500).json(response.response(false, error.message));
   }
 };
-
 exports.show = async (req, res) => {
   try {
     const produk = await Produk.findByPk(req.params.id);
